@@ -92,98 +92,54 @@ export default function HomePage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-12">
 
-          {/* Hero Content and Badges */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          {/* Centered Hero Content */}
+          <div className="max-w-5xl mx-auto text-center">
 
-            {/* Left Side - Hero Text */}
-            <div className="order-1 lg:order-1 text-center lg:text-left lg:translate-x-6">
-
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-cyan-500/20 bg-cyan-500/5 mb-8">
-                <span className="glow-dot"></span>
-                <span className="text-cyan-400 text-sm font-medium tracking-wide">
-                  AI-Powered Enterprise Intelligence
-                </span>
-              </div>
-
-              <h1 className="text-4xl md:text-6xl lg:text-6xl font-bold tracking-tight mb-8 leading-tight">
-                <span className="text-white">Transforming Industries</span>
-                <br className="hidden md:block" />
-                <span className="text-gradient">
-                  with Artificial Intelligence
-                </span>
-              </h1>
-
-              <p className="text-lg md:text-xl text-slate-300 max-w-3xl font-light leading-relaxed mb-12">
-                SWAIS builds AI systems that see what humans miss — predictive models, computer vision, and intelligent automation that drive operational excellence across every industry.
-              </p>
-
-              <div className="flex flex-col sm:flex-row items-center lg:justify-start justify-center gap-4">
-
-                <button
-                  type="button"
-                  onClick={() => setSolutionsMenuOpen(true)}
-                  className="px-8 py-3.5 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold text-lg hover:from-cyan-400 hover:to-purple-400 transition-all shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40"
-                >
-                  Explore Solutions
-                </button>
-
-                <Link
-                  href="/platform"
-                  className="px-8 py-3.5 rounded-full border border-white/20 text-white font-semibold text-lg hover:bg-white/10 hover:border-white/30 transition-all"
-                >
-                  View Platform
-                </Link>
-
-              </div>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-cyan-500/20 bg-cyan-500/5 mb-8">
+              <span className="glow-dot"></span>
+              <span className="text-cyan-400 text-sm font-medium tracking-wide">
+                AI-Powered Enterprise Intelligence
+              </span>
             </div>
-{/* Right Side - Certification Badges and India Map */}
-<div className="order-2 lg:order-2 flex flex-col items-center justify-center lg:justify-end lg:-translate-y-8">
 
-{/* Two Badges */}
-<div className="flex flex-col sm:flex-row items-center justify-center gap-5 lg:gap-6 w-full">
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-8 leading-tight">
+              <span className="text-white">Transforming Industries</span>
+              <br className="hidden md:block" />
+              <span className="text-gradient">
+                with Artificial Intelligence
+              </span>
+            </h1>
 
-  {/* Startup India Badge */}
-  <img
-    src="/assets/startup-india-dpiit-badge.webp"
-    alt="Startup India DPIIT Recognized Startup"
-    className="w-44 sm:w-56 lg:w-[250px] xl:w-[270px] h-auto object-contain"
-  />
+            <p className="text-lg md:text-xl text-slate-300 max-w-3xl mx-auto font-light leading-relaxed mb-12">
+              SWAIS builds AI systems that see what humans miss — predictive models,
+              computer vision, and intelligent automation that drive operational
+              excellence across every industry.
+            </p>
 
-  {/* Divider Line */}
-  <div className="shrink-0 w-40 h-[2px] sm:w-[3px] sm:h-56 bg-gradient-to-r sm:bg-gradient-to-b from-cyan-300/20 via-cyan-400 to-cyan-300/20 rounded-full shadow-[0_0_12px_rgba(34,211,238,0.35)]"></div>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
 
-  {/* GeM Badge */}
-  <img
-    src="/assets/gem-registered-seller-badge.webp"
-    alt="GeM Registered Seller"
-    className="w-44 sm:w-56 lg:w-[260px] xl:w-[280px] h-auto object-contain"
-  />
+              <button
+                type="button"
+                onClick={() => setSolutionsMenuOpen(true)}
+                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold text-lg hover:from-cyan-400 hover:to-purple-400 transition-all shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40"
+              >
+                Explore Solutions
+              </button>
 
-</div>
+              <Link
+                href="/platform"
+                className="px-8 py-3.5 rounded-full border border-white/20 text-white font-semibold text-lg hover:bg-white/10 hover:border-white/30 transition-all"
+              >
+                View Platform
+              </Link>
 
-{/* India Map Below Badges */}
-{/* India Map with Subtle Glow */}
-<div className="relative flex items-center justify-center mt-6">
+            </div>
 
-  {/* Soft Glow Behind Map */}
-  <div className="absolute w-48 h-48 sm:w-60 sm:h-60 lg:w-72 lg:h-72 rounded-full bg-cyan-400/15 blur-3xl"></div>
+          </div>
+          {/* Close Centered Hero Content */}
 
-  {/* India Map */}
-  <img
-    src="/assets/india-map.webp"
-    alt="Map of India"
-    className="relative z-10 w-60 sm:w-72 lg:w-80 xl:w-96 h-auto object-contain"
-  />
-
-</div>
-
-</div>
-
-
-</div>  {/* Close Hero Content and Badges Grid */}
-
-{/* Statistics */}
-<div className="order-3 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto mt-12">
+          {/* Statistics */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto mt-16">
             {stats.map(stat => (
               <div
                 key={stat.label}
