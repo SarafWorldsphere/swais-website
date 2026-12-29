@@ -24,6 +24,7 @@ export default function Navbar() {
     { name: 'Academy', path: '/academy' },
     { name: 'Saraswati', path: '/saraswati' },
     { name: 'Collaborations', path: '/collaborations' },
+    { name: 'Titbits', path: '/titbits' },
     { name: 'Accreditation', path: '/accreditation' },
     { name: 'Media Assets', path: '/mediaassets' },
     { name: 'Company', path: '/company' },
