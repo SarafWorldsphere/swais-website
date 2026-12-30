@@ -189,7 +189,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between gap-4 h-16 lg:h-20">
           <Link href="/" className="shrink-0 flex items-center" aria-label="SWAIS home">
             <img
-              src="/assets/swais-logo.jpeg"
+              src="/assets/swais-logo.png"
               alt="SWAIS"
               className="h-12 w-auto max-w-[150px] sm:h-14 sm:max-w-[175px] lg:h-16 lg:max-w-[200px] object-contain"
             />

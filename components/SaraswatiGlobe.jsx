@@ -4,12 +4,22 @@
 import { useEffect, useRef, useState } from "react";
 
 const roles = [
-  { name: "Admin", number: "1", color: "#D91B70", w: 48, h: 48, angle: 85, tilt: -12 },
-  { name: "Teacher", number: "2", color: "#2864D9", w: 56, h: 56, angle: 190, tilt: -12 },
-  { name: "Student", number: "3", color: "#D77A08", w: 64, h: 64, angle: 230, tilt: -12 },
-  { name: "Principal", number: "4", color: "#07966F", w: 72, h: 72, angle: 310, tilt: 9 },
-  { name: "Parent", number: "5", color: "#6529B8", w: 80, h: 80, angle: 5, tilt: 9 },
+  { name: "Admin", number: "1", color: "#D91B70" },
+  { name: "Teacher", number: "2", color: "#2864D9" },
+  { name: "Student", number: "3", color: "#D77A08" },
+  { name: "Principal", number: "4", color: "#07966F" },
+  { name: "Parent", number: "5", color: "#6529B8" },
 ];
+
+const orbits = [
+  { width: 42, height: 44, tilt: -12, type: "solid" },
+  { width: 55, height: 53, tilt: -12, type: "solid" },
+  { width: 68, height: 62, tilt: -12, type: "solid" },
+  { width: 81, height: 71, tilt: 9, type: "dashed" },
+  { width: 94, height: 80, tilt: 9, type: "dashed" },
+];
+
+const initialAngles = [-90, -18, 54, 126, 198];
 
 const benefits = [
   "AI-powered",
@@ -27,85 +37,82 @@ export default function SaraswatiGlobe() {
 
   const stageRef = useRef(null);
   const badgeRefs = useRef([]);
-  const speedRef = useRef("normal");
 
-  const angles = useRef(
-    roles.map(role => role.angle * Math.PI / 180)
+  const anglesRef = useRef(
+    initialAngles.map((angle) => (angle * Math.PI) / 180)
   );
 
+  const speedRef = useRef(speed);
   speedRef.current = speed;
 
   useEffect(() => {
     if (paused) return;
 
-    let frame;
-    let last = 0;
+    let frameId;
+    let previousTime = 0;
 
-    const multipliers = {
-      slow: 1.7,
+    const speedMultipliers = {
+      slow: 1.8,
       normal: 1,
       fast: 0.55,
     };
 
     const duration = 58;
 
-    const animate = (now) => {
+    const animate = (time) => {
       const stage = stageRef.current;
 
       if (stage) {
-        const dt = last
-          ? Math.min(now - last, 50)
+        const delta = previousTime
+          ? Math.min(time - previousTime, 50)
           : 0;
 
-        last = now;
+        previousTime = time;
 
-        const rate = multipliers[speedRef.current];
+        const multiplier = speedMultipliers[speedRef.current];
 
-        roles.forEach((role, i) => {
-          const badge = badgeRefs.current[i];
+        roles.forEach((role, index) => {
+          const badge = badgeRefs.current[index];
+          const orbit = orbits[index];
 
-          if (!badge) return;
+          if (!badge || !orbit) return;
 
-          // Every role follows its own orbit.
-          // All roles have the same angular speed.
-          angles.current[i] +=
-            (dt / (duration * rate * 1000)) *
-            Math.PI * 2;
+          anglesRef.current[index] +=
+            (delta / (duration * multiplier * 1000)) *
+            Math.PI *
+            2;
 
-          const angle = angles.current[i];
-          const tilt = role.tilt * Math.PI / 180;
+          const angle = anglesRef.current[index];
+          const tilt = (orbit.tilt * Math.PI) / 180;
 
-          // Exact dimensions of the corresponding orbit.
-          const rx = stage.clientWidth * role.w / 200;
-          const ry = stage.clientHeight * role.h / 200;
+          const radiusX = (stage.clientWidth * orbit.width) / 200;
+          const radiusY = (stage.clientHeight * orbit.height) / 200;
 
-          const x = rx * Math.cos(angle);
-          const y = ry * Math.sin(angle);
+          const x = radiusX * Math.cos(angle);
+          const y = radiusY * Math.sin(angle);
 
-          // Rotate the elliptical path.
           const rotatedX =
-            x * Math.cos(tilt) -
-            y * Math.sin(tilt);
+            x * Math.cos(tilt) - y * Math.sin(tilt);
 
           const rotatedY =
-            x * Math.sin(tilt) +
-            y * Math.cos(tilt);
+            x * Math.sin(tilt) + y * Math.cos(tilt);
 
-          badge.style.transform =
-            `translate3d(
+          badge.style.transform = `
+            translate3d(
               calc(-50% + ${rotatedX}px),
               calc(-50% + ${rotatedY}px),
               0
-            )`;
+            )
+          `;
         });
       }
 
-      frame = requestAnimationFrame(animate);
+      frameId = requestAnimationFrame(animate);
     };
 
-    frame = requestAnimationFrame(animate);
+    frameId = requestAnimationFrame(animate);
 
-    return () => cancelAnimationFrame(frame);
+    return () => cancelAnimationFrame(frameId);
   }, [paused]);
 
   return (
@@ -115,39 +122,21 @@ export default function SaraswatiGlobe() {
     >
       <div className="platform-layout">
 
-        {/* LEFT PANEL */}
+        {/* LEFT: ORBIT ANIMATION */}
 
         <div className="feature-panel">
+          <div className="orbit-stage" ref={stageRef}>
 
-          <div className="feature-heading">
-            <p className="eyebrow">
-              ONE PLATFORM · FIVE ROLES
-            </p>
+            {/* FIVE ELLIPTICAL ORBITS */}
 
-            <h3>Functional & AI Features</h3>
-
-            <p className="subheading">
-              Mapped to your live campus data flow.
-            </p>
-          </div>
-
-          {/* ORBIT SYSTEM */}
-
-          <div
-            className="orbit-stage"
-            ref={stageRef}
-          >
-
-            {/* FIVE SEPARATE OVAL RINGS */}
-
-            {roles.map((role, i) => (
+            {orbits.map((orbit, index) => (
               <div
-                key={role.name}
-                className={`orbit-line orbit-${i}`}
+                key={index}
+                className={`orbit-line orbit-${index + 1} ${orbit.type}`}
                 style={{
-                  width: `${role.w}%`,
-                  height: `${role.h}%`,
-                  "--tilt": `${role.tilt}deg`,
+                  width: `${orbit.width}%`,
+                  height: `${orbit.height}%`,
+                  "--orbit-tilt": `${orbit.tilt}deg`,
                 }}
               />
             ))}
@@ -160,26 +149,23 @@ export default function SaraswatiGlobe() {
 
             <div className="globe-pulse-ring" />
 
-            {/* ONE ROLE ON ONE RING */}
+            {/* ROLE BADGES - ALWAYS ABOVE THE CENTER GLOBE */}
 
-            {roles.map((role, i) => (
+            {roles.map((role, index) => (
               <div
                 key={role.name}
-                ref={el => {
-                  badgeRefs.current[i] = el;
+                ref={(element) => {
+                  badgeRefs.current[index] = element;
                 }}
                 className="role-position"
                 style={{
-                  zIndex: 6 + i,
+                  zIndex: 30 + index,
                 }}
               >
                 <div className="role-badge">
-
                   <span
                     className="role-number"
-                    style={{
-                      backgroundColor: role.color,
-                    }}
+                    style={{ backgroundColor: role.color }}
                   >
                     {role.number}
                   </span>
@@ -187,15 +173,13 @@ export default function SaraswatiGlobe() {
                   <span className="role-name">
                     {role.name}
                   </span>
-
                 </div>
               </div>
             ))}
 
-            {/* CENTER SWAIS LOGO */}
+            {/* CENTRAL SWAIS LOGO */}
 
             <div className="globe-center">
-
               <div className="globe-inner">
 
                 <div className="globe-logo">
@@ -207,30 +191,25 @@ export default function SaraswatiGlobe() {
                 </div>
 
               </div>
-
             </div>
-
           </div>
 
-          {/* SPEED CONTROLS */}
+          {/* ANIMATION CONTROLS */}
 
           <div className="animation-controls">
-
             <span
-              className={`status-dot ${
-                paused ? "paused" : ""
-              }`}
+              className={`status-dot ${paused ? "paused" : ""}`}
             />
 
             <button
               type="button"
               className="control-button pause-button"
-              onClick={() => setPaused(p => !p)}
+              onClick={() => setPaused((value) => !value)}
             >
               {paused ? "Play" : "Pause"}
             </button>
 
-            {["slow", "normal", "fast"].map(item => (
+            {["slow", "normal", "fast"].map((item) => (
               <button
                 key={item}
                 type="button"
@@ -243,15 +222,12 @@ export default function SaraswatiGlobe() {
                 {item[0].toUpperCase() + item.slice(1)}
               </button>
             ))}
-
           </div>
-
         </div>
 
-        {/* RIGHT DESCRIPTION */}
+        {/* RIGHT: PLATFORM DESCRIPTION */}
 
         <div className="platform-description">
-
           <p className="description-eyebrow">
             — ONE PLATFORM · FIVE ROLES
           </p>
@@ -279,143 +255,123 @@ export default function SaraswatiGlobe() {
           </p>
 
           <div className="benefit-list">
-            {benefits.map(item => (
-              <span
-                className="benefit-badge"
-                key={item}
-              >
+            {benefits.map((item) => (
+              <span className="benefit-badge" key={item}>
                 {item}
               </span>
             ))}
           </div>
-
         </div>
-
       </div>
 
       <style jsx>{`
-
         .saraswati-platform {
           width: 100%;
           padding: 65px 5%;
+          box-sizing: border-box;
           background: #faf6ee;
           overflow: hidden;
           scroll-margin-top: 100px;
         }
 
+        /* TWO-COLUMN DESKTOP LAYOUT */
+
         .platform-layout {
+          width: 100%;
           max-width: 1450px;
-          margin: auto;
+          margin: 0 auto;
           display: grid;
-          grid-template-columns: .95fr 1.05fr;
+          grid-template-columns: 1fr 1fr;
           align-items: center;
           gap: 65px;
         }
 
-        /* LEFT PANEL */
+        /* LEFT ORBIT PANEL */
 
         .feature-panel {
           min-width: 0;
-          padding: 28px 25px;
+          width: 100%;
+          padding: 28px 20px 18px;
+          box-sizing: border-box;
           border: 1px solid #e9decd;
           border-radius: 25px;
-          background: rgba(255,255,255,.32);
+          background: rgba(255, 255, 255, 0.32);
         }
-
-        .feature-heading {
-          text-align: center;
-        }
-
-        .eyebrow {
-          font-size: 12px;
-          letter-spacing: 1.6px;
-          color: #a66b42;
-        }
-
-        .feature-heading h3 {
-          margin: 12px 0;
-          font-size: clamp(21px,2.1vw,29px);
-          color: #19172e;
-          font-weight: 700;
-        }
-
-        .subheading {
-          font-size: 13px;
-          color: #716a72;
-        }
-
-        /* OVAL ORBIT STAGE */
 
         .orbit-stage {
           position: relative;
           width: 100%;
-          max-width: 580px;
-          aspect-ratio: 1.3 / 1;
-          margin: 35px auto 25px;
+          max-width: 650px;
+          aspect-ratio: 1.55 / 1;
+          margin: 0 auto;
           isolation: isolate;
         }
 
-        /* EACH RING HAS ITS OWN SIZE AND ANGLE */
+        /* ELLIPTICAL ORBIT RINGS */
 
         .orbit-line {
           position: absolute;
-          left: 50%;
           top: 50%;
-          transform:
-            translate(-50%,-50%)
-            rotate(var(--tilt));
-
-          border-radius: 50%;
+          left: 50%;
           box-sizing: border-box;
+          border-radius: 50%;
+          transform:
+            translate(-50%, -50%)
+            rotate(var(--orbit-tilt));
           pointer-events: none;
           z-index: 1;
         }
 
-        /* THREE SOLID ORBITS */
+        .orbit-line.solid {
+          border: 1.8px solid rgba(224, 105, 48, 0.78);
+        }
 
-        .orbit-0,
-        .orbit-1,
+        .orbit-line.dashed {
+          border: 2px dashed rgba(195, 111, 71, 0.75);
+        }
+
+        .orbit-1 {
+          border-color: rgba(224, 105, 48, 0.42) !important;
+        }
+
         .orbit-2 {
-          border: 1.8px solid rgba(224,105,48,.85);
+          border-color: rgba(224, 105, 48, 0.65) !important;
         }
 
-        /* TWO DIFFERENT-ANGLE DASHED ORBITS */
-
-        .orbit-3,
-        .orbit-4 {
-          border: 2px dashed rgba(174,91,48,.95);
+        .orbit-3 {
+          border-color: rgba(224, 105, 48, 0.85) !important;
         }
 
-        /* GLOBE BACKGROUND GLOW */
+        /* GLOW */
 
         .globe-glow {
           position: absolute;
           top: 50%;
           left: 50%;
-          width: 39%;
+          width: 34%;
           aspect-ratio: 1;
-          transform: translate(-50%,-50%);
+          transform: translate(-50%, -50%);
           border-radius: 50%;
           background: radial-gradient(
             circle,
-            rgba(232,115,54,.20),
-            rgba(232,115,54,.08) 50%,
+            rgba(232, 115, 54, 0.20),
+            rgba(232, 115, 54, 0.08) 50%,
             transparent 75%
           );
           pointer-events: none;
           z-index: 2;
         }
 
-        /* CENTER PULSE */
+        /* PULSING CIRCLE */
 
         .globe-pulse-ring {
           position: absolute;
           top: 50%;
           left: 50%;
-          width: 30%;
+          width: 26%;
           aspect-ratio: 1;
-          transform: translate(-50%,-50%);
-          border: 1.5px solid rgba(31,96,174,.5);
+          transform: translate(-50%, -50%);
+          border: 1.5px solid rgba(31, 96, 174, 0.4);
           border-radius: 50%;
           animation: globePulse 3s ease-in-out infinite;
           pointer-events: none;
@@ -423,14 +379,14 @@ export default function SaraswatiGlobe() {
         }
 
         @keyframes globePulse {
-          0%,100% {
-            transform: translate(-50%,-50%) scale(1);
-            opacity: .8;
+          0%, 100% {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 0.8;
           }
 
           50% {
-            transform: translate(-50%,-50%) scale(1.12);
-            opacity: .3;
+            transform: translate(-50%, -50%) scale(1.12);
+            opacity: 0.3;
           }
         }
 
@@ -438,8 +394,8 @@ export default function SaraswatiGlobe() {
 
         .role-position {
           position: absolute;
-          left: 50%;
           top: 50%;
+          left: 50%;
           width: max-content;
           pointer-events: none;
           will-change: transform;
@@ -449,11 +405,13 @@ export default function SaraswatiGlobe() {
           display: flex;
           align-items: center;
           gap: 9px;
-          padding: 5px 13px 5px 5px;
-          background: #fff;
+          min-height: 42px;
+          padding: 5px 14px 5px 5px;
+          box-sizing: border-box;
           border: 1px solid #eee8df;
           border-radius: 40px;
-          box-shadow: 0 5px 15px rgba(35,25,20,.13);
+          background: #fff;
+          box-shadow: 0 5px 15px rgba(35, 25, 20, 0.13);
           white-space: nowrap;
         }
 
@@ -464,53 +422,50 @@ export default function SaraswatiGlobe() {
           place-items: center;
           flex-shrink: 0;
           border-radius: 50%;
-          color: white;
+          color: #fff;
           font-size: 15px;
           font-weight: 700;
         }
 
         .role-name {
+          color: #211d39;
           font-size: 14px;
           font-weight: 650;
-          color: #211d39;
         }
 
-        /* SWAIS CENTRAL LOGO */
+        /* SMALLER CENTRAL GLOBE */
 
         .globe-center {
           position: absolute;
           top: 50%;
           left: 50%;
-          transform: translate(-50%,-50%);
-          width: 27%;
+          width: 22%;
           aspect-ratio: 1;
-          border-radius: 50%;
-          border: 8px solid #1255b7;
-          background: linear-gradient(
-            145deg,
-            #fff 10%,
-            #e9f3ff 55%,
-            #d7e9ff
-          );
-          box-shadow:
-            0 0 0 4px rgba(255,255,255,.85),
-            0 8px 24px rgba(10,61,132,.23),
-            inset 0 0 15px rgba(20,75,150,.09);
+          transform: translate(-50%, -50%);
           display: flex;
           align-items: center;
           justify-content: center;
+          box-sizing: border-box;
+          border: 7px solid #1255b7;
+          border-radius: 50%;
+          background: #fff;
+          box-shadow:
+            0 0 0 4px rgba(255, 255, 255, 0.85),
+            0 8px 24px rgba(10, 61, 132, 0.23),
+            inset 0 0 15px rgba(20, 75, 150, 0.09);
           z-index: 12;
         }
 
         .globe-inner {
           width: 100%;
           height: 100%;
-          border: 1px solid #b8d1ec;
-          border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
           flex-direction: column;
+          box-sizing: border-box;
+          overflow: hidden;
+          border-radius: 50%;
           background: radial-gradient(
             circle at 40% 30%,
             #fff,
@@ -518,65 +473,72 @@ export default function SaraswatiGlobe() {
           );
         }
 
+        /* SWAIS TEXT LOGO */
+
         .globe-logo {
           display: flex;
           align-items: center;
           justify-content: center;
           color: #073d8c;
-          font-size: clamp(15px,2.4vw,29px);
+          font-size: clamp(15px, 2.1vw, 26px);
           font-weight: 900;
-          letter-spacing: 1px;
+          letter-spacing: 0.7px;
           line-height: 1.1;
           white-space: nowrap;
         }
 
-        /* DIAGONAL I LOGO DETAIL */
+        /* DIAGONALLY CUT STYLIZED I */
 
         .logo-i {
           display: inline-block;
-          width: .16em;
-          height: .76em;
-          margin: 0 .035em;
+          width: 0.17em;
+          height: 0.78em;
+          margin: 0 0.035em;
+          
           background: linear-gradient(
-            145deg,
-            #073d8c 0 42%,
-            transparent 42% 57%,
-            #073d8c 57% 100%
-          );
+          35deg,
+          #073d8c 0 55%,
+          transparent 55% 68%,
+          #073d8c 68% 100%
+        );
+          flex-shrink: 0;
         }
 
         .globe-subtitle {
+          margin-top: 3px;
           color: #073d8c;
-          font-size: clamp(7px,.85vw,11px);
+          font-size: clamp(7px, 0.8vw, 10px);
           font-weight: 800;
-          letter-spacing: 1.1px;
-          margin-top: 4px;
+          letter-spacing: 1px;
           white-space: nowrap;
         }
 
         /* CONTROLS */
 
         .animation-controls {
+          position: relative;
+          z-index: 40;
           display: flex;
           align-items: center;
           justify-content: center;
           gap: 7px;
           width: fit-content;
           max-width: 100%;
-          margin: 15px auto 28px;
+          margin: 18px auto 5px;
           padding: 7px 10px;
+          box-sizing: border-box;
           border-radius: 50px;
-          background: white;
-          box-shadow: 0 4px 14px rgba(30,20,10,.1);
+          background: #fff;
+          box-shadow: 0 4px 14px rgba(30, 20, 10, 0.1);
         }
 
         .status-dot {
           width: 9px;
           height: 9px;
           margin: 0 5px;
+          flex-shrink: 0;
           border-radius: 50%;
           background: #079d78;
-          flex-shrink: 0;
         }
 
         .status-dot.paused {
@@ -587,6 +549,7 @@ export default function SaraswatiGlobe() {
           border: 0;
           border-radius: 30px;
           padding: 10px 14px;
+          font-family: inherit;
           font-size: 12px;
           font-weight: 600;
           cursor: pointer;
@@ -594,18 +557,18 @@ export default function SaraswatiGlobe() {
         }
 
         .pause-button {
+          color: #fff;
           background: #21163f;
-          color: white;
         }
 
         .speed-button {
-          background: #f4f1eb;
           color: #25213b;
+          background: #f4f1eb;
         }
 
         .speed-button.active {
+          color: #fff;
           background: #e96b2b;
-          color: white;
         }
 
         /* RIGHT DESCRIPTION */
@@ -615,20 +578,20 @@ export default function SaraswatiGlobe() {
         }
 
         .description-eyebrow {
+          margin: 0 0 22px;
           color: #a45e37;
-          font-size: 12px;
+          font-size: 13px;
           font-weight: 600;
           letter-spacing: 2px;
-          margin-bottom: 22px;
         }
 
         .platform-description h2 {
+          margin: 0 0 28px;
           color: #19172e;
-          font-size: clamp(32px,3.4vw,53px);
+          font-size: clamp(32px, 3.4vw, 53px);
           font-weight: 750;
           line-height: 1.14;
           letter-spacing: -1.3px;
-          margin-bottom: 28px;
         }
 
         .platform-description h2 span {
@@ -636,10 +599,10 @@ export default function SaraswatiGlobe() {
         }
 
         .description-paragraph {
+          margin: 0 0 20px;
           color: #393642;
           font-size: 16px;
           line-height: 1.75;
-          margin-bottom: 20px;
         }
 
         .benefit-list {
@@ -653,7 +616,7 @@ export default function SaraswatiGlobe() {
           padding: 12px 19px;
           border: 1px solid #e5d7c5;
           border-radius: 40px;
-          background: rgba(255,255,255,.42);
+          background: rgba(255, 255, 255, 0.42);
           color: #282334;
           font-size: 13px;
           white-space: nowrap;
@@ -661,13 +624,13 @@ export default function SaraswatiGlobe() {
 
         /* TABLET */
 
-        @media(max-width:1050px) {
+        @media (max-width: 1050px) {
           .platform-layout {
-            gap: 35px;
+            gap: 30px;
           }
 
           .feature-panel {
-            padding: 22px 15px;
+            padding: 22px 12px;
           }
 
           .platform-description h2 {
@@ -677,12 +640,27 @@ export default function SaraswatiGlobe() {
           .description-paragraph {
             font-size: 14px;
           }
+
+          .role-badge {
+            gap: 6px;
+            min-height: 37px;
+            padding: 4px 10px 4px 4px;
+          }
+
+          .role-number {
+            width: 28px;
+            height: 28px;
+            font-size: 13px;
+          }
+
+          .role-name {
+            font-size: 12px;
+          }
         }
 
         /* MOBILE */
 
-        @media(max-width:760px) {
-
+        @media (max-width: 760px) {
           .saraswati-platform {
             padding: 35px 12px;
           }
@@ -694,97 +672,38 @@ export default function SaraswatiGlobe() {
 
           .feature-panel {
             width: 100%;
-            box-sizing: border-box;
-            padding: 22px 10px;
+            padding: 22px 8px 16px;
             border-radius: 19px;
-          }
-
-          .feature-heading h3 {
-            font-size: 23px;
           }
 
           .orbit-stage {
             width: 100%;
-            max-width: 430px;
-            aspect-ratio: 1.25 / 1;
-            margin: 38px auto 28px;
+            max-width: 520px;
+            aspect-ratio: 1.5 / 1;
           }
 
           .globe-center {
-            width: 27%;
-            border-width: 6px;
+            width: 22%;
+            border-width: 5px;
           }
 
           .globe-pulse-ring {
-            width: 30%;
+            width: 26%;
+          }
+
+          .globe-logo {
+            font-size: clamp(14px, 4vw, 21px);
+          }
+
+          .globe-subtitle {
+            font-size: 7px;
+            letter-spacing: 0.8px;
           }
 
           .role-badge {
             gap: 5px;
-            padding: 4px 9px 4px 4px;
-          }
-
-          .role-number {
-            width: 27px;
-            height: 27px;
-            font-size: 12px;
-          }
-
-          .role-name {
-            font-size: 11px;
-          }
-
-          .animation-controls {
-            gap: 4px;
-            padding: 6px;
-            margin: 12px auto 20px;
-          }
-
-          .control-button {
-            font-size: 11px;
-            padding: 9px 10px;
-          }
-
-          .platform-description {
-            padding: 0 5px;
-          }
-
-          .platform-description h2 {
-            font-size: 35px;
-          }
-
-          .description-paragraph {
-            font-size: 15px;
-            line-height: 1.7;
-          }
-
-          .benefit-list {
-            gap: 8px;
-          }
-
-          .benefit-badge {
-            padding: 10px 13px;
-            font-size: 12px;
-          }
-        }
-
-        /* SMALL MOBILE */
-
-        @media(max-width:380px) {
-
-          .feature-panel {
-            padding-left: 7px;
-            padding-right: 7px;
-          }
-
-          .orbit-stage {
-            width: 100%;
-            aspect-ratio: 1.25 / 1;
-          }
-
-          .role-badge {
-            gap: 4px;
-            padding: 3px 7px 3px 3px;
+            min-height: 32px;
+            padding: 3px 9px 3px 3px;
           }
 
           .role-number {
@@ -797,19 +716,98 @@ export default function SaraswatiGlobe() {
             font-size: 10px;
           }
 
+          .animation-controls {
+            gap: 4px;
+            margin: 12px auto 4px;
+            padding: 6px;
+          }
+
+          .control-button {
+            padding: 9px 10px;
+            font-size: 11px;
+          }
+
+          .platform-description {
+            padding: 0 5px;
+          }
+
+          .description-eyebrow {
+            margin-bottom: 16px;
+            font-size: 12px;
+          }
+
+          .platform-description h2 {
+            margin-bottom: 20px;
+            font-size: clamp(30px, 7vw, 39px);
+            line-height: 1.16;
+          }
+
+          .description-paragraph {
+            margin-bottom: 17px;
+            font-size: 15px;
+            line-height: 1.7;
+          }
+
+          .benefit-list {
+            gap: 8px;
+            margin-top: 22px;
+          }
+
+          .benefit-badge {
+            padding: 10px 13px;
+            font-size: 12px;
+          }
+        }
+
+        /* SMALL MOBILE */
+
+        @media (max-width: 380px) {
+          .saraswati-platform {
+            padding: 28px 8px;
+          }
+
+          .feature-panel {
+            padding-left: 5px;
+            padding-right: 5px;
+          }
+
+          .orbit-stage {
+            width: 100%;
+            aspect-ratio: 1.5 / 1;
+          }
+
           .globe-center {
-            width: 28%;
-            border-width: 5px;
+            width: 22%;
+            border-width: 4px;
           }
 
           .globe-logo {
             font-size: 14px;
-            letter-spacing: .5px;
+            letter-spacing: 0.3px;
           }
 
           .globe-subtitle {
-            font-size: 7px;
-            letter-spacing: .7px;
+            font-size: 6px;
+          }
+
+          .role-badge {
+            gap: 3px;
+            min-height: 28px;
+            padding: 2px 6px 2px 2px;
+          }
+
+          .role-number {
+            width: 21px;
+            height: 21px;
+            font-size: 10px;
+          }
+
+          .role-name {
+            font-size: 9px;
+          }
+
+          .animation-controls {
+            gap: 3px;
           }
 
           .control-button {
@@ -817,17 +815,18 @@ export default function SaraswatiGlobe() {
             font-size: 10px;
           }
 
-          .animation-controls {
-            gap: 3px;
+          .status-dot {
+            width: 7px;
+            height: 7px;
+            margin: 0 3px;
           }
         }
 
-        @media(prefers-reduced-motion:reduce) {
+        @media (prefers-reduced-motion: reduce) {
           .globe-pulse-ring {
             animation: none;
           }
         }
-
       `}</style>
     </section>
   );
