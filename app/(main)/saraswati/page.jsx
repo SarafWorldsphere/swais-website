@@ -1,6 +1,7 @@
 "use client";
 
 {/* import { useEffect } from "react"; */}
+import SaraswatiGlobe from "@/components/SaraswatiGlobe";
 
 export default function SaraswatiPage() {
   
@@ -82,13 +83,19 @@ export default function SaraswatiPage() {
           </p>
 
           <div className="flex gap-4 flex-wrap">
-            <button className="bg-[#E8642A] text-white px-8 py-4 text-sm tracking-wide hover:bg-[#1A1040] transition-all">
+            <a
+              href="mailto:prompt@swais.in?subject=SWAIS%20Saraswati%20demo%20request"
+              className="inline-flex items-center justify-center bg-[#E8642A] text-white px-8 py-4 text-sm tracking-wide hover:bg-[#1A1040] transition-all"
+            >
               Request a Demo →
-            </button>
+            </a>
 
-            <button className="border border-[#1A1040] px-8 py-4 text-sm hover:bg-[#1A1040] hover:text-white transition-all">
-              Explore Platform
-            </button>
+            <a
+            href="#platform-overview"
+            className="inline-flex items-center justify-center border border-[#1A1040] px-8 py-4 text-sm hover:bg-[#1A1040] hover:text-white transition-all"
+          >
+            Explore Platform
+          </a>
           </div>
         </div>
 
@@ -301,6 +308,10 @@ export default function SaraswatiPage() {
     </div>
   </div>
       </section>
+      {/* ONE PLATFORM - FIVE ROLES */}
+      <SaraswatiGlobe />
+
+
       {/* FEATURES */}
       <section id="features" className="py-24 px-[5vw] bg-[#FAF6EE]">
 
@@ -599,7 +610,7 @@ export default function SaraswatiPage() {
     <div className="flex flex-wrap justify-center gap-5">
 
       <a
-          href="mailto:prompt@swais.in"
+          href="mailto:prompt@swais.in?subject=SWAIS%20Saraswati%20demo%20request"
         className="bg-[#E8642A] hover:bg-[#1A1040] text-white px-8 py-4 rounded-md text-sm tracking-wide transition duration-300"
       >
         Request a Demo →
