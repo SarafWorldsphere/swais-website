@@ -40,7 +40,9 @@ export default function Navbar() {
   // END FEATURE FLAG CHANGE
 
   const handleLogin = () => {
-    router.push('/login');
+    // /login is served by a separate app behind nginx, so a client-side
+    // router.push stays inside this app; a full page load reaches it.
+    window.location.href = '/login';
   };
 
   return (
