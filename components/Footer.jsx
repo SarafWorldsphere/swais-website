@@ -19,7 +19,7 @@ export default function Footer() {
           </p>
         </div>
         <div className="text-slate-600 text-sm">
-          <p>&copy; {new Date().getFullYear()} Saraf Worldsphere AI Services.</p>
+          <p>&copy; 2026 - {new Date().getFullYear() + 1} Saraf Worldsphere AI Services.</p>
           <p className="mt-1">All rights reserved.</p>
         </div>
       </div>
