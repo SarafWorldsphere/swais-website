@@ -6,7 +6,13 @@ export default function Footer() {
           <img
             src="/assets/swais-logo.png"
             alt="SWAIS"
-            className="w-[80px] sm:w-[90px] lg:w-[100px] h-auto object-contain"
+            style={{
+              width: "100px",
+              height: "auto",
+              maxWidth: "100%",
+              objectFit: "contain",
+            }}
+            className="block"
           />
           <p className="text-slate-500 mt-2 text-sm max-w-sm">
             AI-powered enterprise intelligence for operations, industry, and education.
