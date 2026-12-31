@@ -616,9 +616,13 @@ export default function SaraswatiPage() {
         Request a Demo →
       </a>
 
-      <button className="border border-[#1A1040] hover:bg-[#1A1040] hover:text-white text-[#1A1040] px-8 py-4 rounded-md text-sm tracking-wide transition duration-300">
+      <a
+        href="/assets/swais-brochure.pdf"
+        download="SWAIS-Brochure.pdf"
+        className="border border-[#1A1040] hover:bg-[#1A1040] hover:text-white text-[#1A1040] px-8 py-4 rounded-md text-sm tracking-wide transition duration-300"
+      >
         Download Brochure
-      </button>
+      </a>
 
     </div>
   </div>
